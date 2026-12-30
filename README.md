@@ -24,6 +24,7 @@ Você precisa de um iPhone, um cabo para o primeiro pareamento e uma Conta Apple
 | Tenho Windows e só o código | Compilar em um Mac autorizado ou, opcionalmente, em Actions privado dentro do limite confirmado. Depois instalar o IPA. |
 | Quero atualizar sem perder os dados | Preservar a identidade e instalar o novo build sobre o existente; testar a migração. |
 | Quero manter o mesmo app funcionando | Renovar a assinatura pelo método de instalação, verificar a validade e abrir o app. |
+| O iPhone às vezes desaparece do instalador por Wi-Fi | Investigar a descoberta e avaliar a recuperação opcional do serviço Apple no Windows. |
 
 O Windows sozinho não executa o Xcode. Um arquivo gerado para o simulador do iPhone também não pode ser convertido em app de dispositivo apenas trocando sua extensão.
 
@@ -58,6 +59,30 @@ Use $iphonesetup-app-skill para renovar a assinatura do mesmo build.
 Não há mudança no código. Verifique o cadastro de renovação deste app
 e confirme o resultado no aparelho quando houver acesso.
 ```
+
+## Recuperação opcional do Wi-Fi no Windows
+
+Se o iPhone continua anunciado na rede, mas desaparece do instalador, pode ser útil recuperar o Apple Mobile Device Service. A skill **explica como preparar essa configuração**; ela não instala nem ativa monitoramento ao ser copiada.
+
+O [procedimento completo](references/delivery.md#recuperação-opcional-do-wi-fi-no-windows) prevê checagens a cada cinco minutos e exige duas falhas consecutivas confirmadas, com o único iPhone pareado ainda reconhecido pelo Bonjour. A observação roda sem elevação; uma ação administrativa fixa pode reiniciar somente o serviço Apple. Há pausa durante operações e bloqueio de seis horas entre tentativas, inclusive quando falham. O monitor não força renovação da assinatura nem garante disponibilidade.
+
+Exemplo de pedido ao agente:
+
+```text
+Use $iphonesetup-app-skill para configurar, nesta estação Windows,
+a recuperação opcional da descoberta Wi-Fi deste app.
+Verifique primeiro a compatibilidade, o pareamento de um único iPhone
+e as ferramentas disponíveis, sem instalar dependências automaticamente.
+Use checagens a cada 5 minutos e duas ocorrências consecutivas de
+usbmux vazio com Bonjour mobdev2 reconhecendo o iPhone pareado.
+Pause durante operações e imponha bloqueio de 6 horas por tentativa.
+Separe a tarefa limitada da ação administrativa fixa, protegida e
+restrita ao Apple Mobile Device Service. Valide as condições em modo
+de observação antes de ativar; confira o resultado depois.
+Não force renovação. Documente como pausar e remover a configuração.
+```
+
+Reiniciar esse serviço pode afetar outros apps que usam o mesmo iPhone. A configuração precisa considerar toda a estação, mesmo quando o pedido envolve um único app. Se não for possível comprovar as condições, mantenha o diagnóstico manual.
 
 ## Guias e exemplos
 

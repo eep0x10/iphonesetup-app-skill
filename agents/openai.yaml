@@ -1,0 +1,4 @@
+interface:
+  display_name: "iPhone Setup"
+  short_description: "Crie, instale e mantenha seus apps iOS pessoais"
+  default_prompt: "Use $iphonesetup-app-skill para preparar a entrega deste app pessoal ao iPhone, preservando sua identidade e seus dados."

@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.validation/
+dist/
+*.ipa
+*.ipa.sha256
+*.p12
+*.mobileprovision
+.env
+.env.*
+private/

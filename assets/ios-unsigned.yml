@@ -1,0 +1,63 @@
+# Exemplo: adaptar no repositório PRIVADO do app, não nesta skill.
+# Copiar build-unsigned.sh e inspect_ipa.py para scripts/ios/ do app.
+name: iOS unsigned
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Caminho do .xcodeproj ou .xcworkspace
+        required: true
+        type: string
+        default: MeuApp.xcodeproj
+      scheme:
+        description: Esquema compartilhado do app
+        required: true
+        type: string
+        default: MeuApp
+      cost_checked:
+        description: Conferi franquia e bloqueio de gastos no painel da conta
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-unsigned-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: ${{ github.event.repository.private && inputs.cost_checked }}
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      IOS_PROJECT: ${{ inputs.project }}
+      IOS_SCHEME: ${{ inputs.scheme }}
+    steps:
+      - name: Obter a revisão escolhida
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Registrar ambiente
+        run: |
+          xcodebuild -version
+          git rev-parse HEAD
+      # Inserir aqui preparação e testes pertinentes ao projeto.
+      - name: Compilar e empacotar sem assinatura
+        shell: bash
+        run: bash scripts/ios/build-unsigned.sh "$IOS_PROJECT" "$IOS_SCHEME" "dist/ios"
+      - name: Conferir o pacote
+        run: python3 scripts/ios/inspect_ipa.py dist/ios/App.ipa --sha256-file dist/ios/App.ipa.sha256
+      - name: Guardar o IPA e seu checksum
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-unsigned-${{ github.sha }}
+          path: |
+            dist/ios/App.ipa
+            dist/ios/App.ipa.sha256
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
